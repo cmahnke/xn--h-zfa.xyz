@@ -1,0 +1,45 @@
+<style>
+{{ if .IsHome }}
+{{- $default_style := resources.Get "sass/default.scss" | css.Sass -}}
+{{- $default_style.Content | safeCSS -}}
+{{ else }}
+{{- $activity_style := resources.Get "sass/activity.scss" | css.Sass | minify -}}
+{{- $activity_style.Content | safeCSS -}}
+{{ end }}
+
+{{ $terminal_style := resources.Get "sass/white.scss" }}
+{{ with (eq .Site.Params.Terminal.scheme "shell-powershell") }}
+    {{- $terminal_style = resources.Get "sass/powershell.scss" | css.Sass | minify -}}
+    {{- $terminal_style = $terminal_style.Content -}}
+{{ end }}
+{{ with (eq .Site.Params.Terminal.scheme "shell-ubuntu") }}
+    {{- $terminal_style = resources.Get "sass/ubuntu.scss" | css.Sass | minify -}}
+    {{- $terminal_style = $terminal_style.Content -}}
+{{ end }}
+{{ with (eq .Site.Params.Terminal.scheme "shell-retro") }}
+    {{- $terminal_style = resources.Get "sass/retro.scss" | css.Sass | minify -}}
+    {{- $terminal_style = $terminal_style.Content -}}
+{{ end }}
+
+{{/* raw.githubusercontent.com serves themes.json as text/plain; pass explicit format so transform.Unmarshal does not reject the MIME */}}
+{{ with try (resources.GetRemote "https://raw.githubusercontent.com/Gogh-Co/Gogh/master/data/themes.json") }}
+  {{ with .Err }}
+    {{ warnf "[style.html] Gogh themes fetch failed: %s" . }}
+  {{ else with .Value }}
+    {{ with try (transform.Unmarshal (dict "format" "json") .) }}
+      {{ with .Err }}
+        {{ warnf "[style.html] Gogh themes unmarshal failed: %s" . }}
+      {{ else with .Value }}
+        {{ range $t := . }}
+          {{ if eq $t.name $.Site.Params.Terminal.scheme }}
+            {{ $terminal_style = printf "body{background:%s}body #terminal{color:%s}body #user{color:%s}body #dir{color:%s}body .Typewriter__cursor{color:%s}a{color:%s}" $t.background $t.cursor $t.color_03 $t.color_05 $t.cursor $t.cursor | safeCSS }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $terminal_style | safeCSS }}
+
+</style>
