@@ -66,7 +66,9 @@ writeStats = true
       '^application/ld\+json$',
       '^application/ld\+json;\s?charset=[uU][tT][fF]-8$',
       '^application/sparql-results\+json$',
-      '^application/sparql-results\+json;\s?charset=[uU][tT][fF]-8$'
+      '^application/sparql-results\+json;\s?charset=[uU][tT][fF]-8$',
+      '^text/plain$',
+      '^text/plain;\s?charset=[uU][tT][fF]-8$'
     ]
 
 [params.robots]
